@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buttati! — Language Exchange CRM</title>
+  <meta name="description" content="Buttati! is a conversation-first language exchange platform with CRM-style member dashboard, payment gateway options, scheduling and language travel links." />
+  <style>
+    :root{
+      --ink:#11110f; --charcoal:#151412; --cream:#fff7e1; --paper:#f7f0dc; --red:#e7342a; --amber:#f6c742;
+      --green:#9ab34b; --line:rgba(17,17,15,.18); --muted:#5e5a50; --white:#fffdf6;
+      --shadow:12px 12px 0 var(--ink); --soft:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .noise{position:fixed;inset:0;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");mix-blend-mode:multiply;z-index:50}
+    .topbar{position:sticky;top:0;z-index:40;background:rgba(247,240,220,.94);border-bottom:2px solid var(--ink);backdrop-filter:blur(14px)}
+    .nav{max-width:1240px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+    .brand{font-weight:950;letter-spacing:-.08em;text-transform:uppercase;font-size:clamp(30px,4vw,54px);line-height:.8;display:flex;align-items:flex-end;gap:8px}
+    .brand span,.footer-brand span{color:var(--red);font-style:italic;letter-spacing:-.12em;text-transform:none}
+    .navlinks{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .navlinks a,.navlinks button{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:950;border:1.5px solid var(--ink);padding:10px 12px;background:var(--white);box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+    .navlinks a:hover,.navlinks button:hover,.navlinks a.active,.navlinks button.active{background:var(--amber);transform:translate(-1px,-1px)}
+    .lang-wrap{max-width:1240px;margin:0 auto;padding:0 22px 14px;display:flex;justify-content:flex-end;align-items:center}
+    .lang-toggle{position:relative;display:flex;align-items:center;gap:8px}
+    .lang-current{border:1.5px solid var(--ink);background:var(--white);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;font-weight:950;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:8px}
+    .lang-current:after{content:"▾";font-size:11px;color:var(--red)}
+    .lang-menu{position:absolute;right:0;top:calc(100% + 9px);width:min(320px,88vw);background:var(--white);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:8px;display:none;z-index:60;pointer-events:none}
+    .lang-toggle.open .lang-menu{display:grid;gap:7px;pointer-events:auto}
+    .lang-option{display:grid;grid-template-columns:1fr auto;align-items:center;border:1.5px solid var(--ink);background:var(--cream)}
+    .lang-option button,.lang-option a{border:0;background:transparent;font-weight:950;font-size:11px;text-transform:uppercase;letter-spacing:.1em;padding:10px 11px;cursor:pointer}
+    .lang-option button{text-align:left}
+    .lang-option a{border-left:1.5px solid var(--ink);background:var(--white);color:var(--red)}
+    .lang-option button.active{background:var(--red);color:var(--cream)}
+    .lang-option button.active + a{background:var(--amber);color:var(--ink)}
+    .lang-help{display:none}
+    .hero{max-width:1240px;margin:0 auto;padding:54px 22px 38px;display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:stretch;min-height:700px}
+    .eyebrow,.kicker{display:inline-block;background:var(--green);border:2px solid var(--ink);border-radius:7px;padding:7px 10px;font-size:12px;font-weight:950;text-transform:uppercase;letter-spacing:.14em}
+    h1{font-size:clamp(76px,12vw,172px);line-height:.76;letter-spacing:-.1em;text-transform:uppercase;margin:26px 0 0;max-width:760px}
+    h1 span{color:var(--red)}
+    .lead{font-size:clamp(20px,2.3vw,31px);max-width:720px;margin:30px 0 24px;font-weight:850;letter-spacing:-.045em}
+    .hero-copy{font-size:16px;max-width:640px;line-height:1.55;color:var(--muted);font-weight:720}
+    .cta{display:flex;gap:13px;flex-wrap:wrap;margin-top:26px}.btn{border:2px solid var(--ink);padding:15px 18px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:950;box-shadow:6px 6px 0 var(--ink);display:inline-flex;align-items:center;gap:10px;cursor:pointer}.btn-primary{background:var(--red);color:var(--cream)}.btn-secondary{background:var(--amber)}
+    .poster{position:relative;min-height:620px;border:2px solid var(--ink);background:linear-gradient(135deg,#fffdf6 0%,#fffdf6 58%,#f44336 58%,#f44336 100%);box-shadow:16px 16px 0 var(--ink);overflow:hidden;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+    .poster:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:var(--amber);right:-230px;top:-170px;border:2px solid var(--ink)}
+    .poster:after{content:"⇄";position:absolute;right:24px;bottom:10px;font-size:170px;font-weight:950;color:rgba(17,17,15,.09);line-height:1}
+    .poster-top{position:relative;display:flex;justify-content:space-between;gap:20px;font-weight:950;text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+    .match-card{position:relative;z-index:1;background:var(--cream);border:2px solid var(--ink);padding:24px;box-shadow:10px 10px 0 var(--ink);margin-top:120px}
+    .avatars{display:flex;align-items:center;justify-content:center;gap:18px}.avatar{width:96px;height:96px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--paper);font-size:30px;font-weight:950}.swap{font-size:48px;font-weight:950;color:var(--red)}
+    .pair-names{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:22px}.mini-label{font-size:11px;font-weight:950;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.name{font-size:28px;font-weight:950;letter-spacing:-.06em}.route{font-size:14px;font-weight:950;color:var(--red);margin-top:4px}
+    .price-sticker{position:absolute;left:26px;bottom:28px;width:145px;height:145px;background:var(--ink);color:var(--cream);border-radius:50%;display:grid;place-items:center;text-align:center;transform:rotate(-10deg);font-weight:950;border:7px solid var(--amber);z-index:2}.price-sticker b{font-size:39px;letter-spacing:-.07em}.price-sticker small{font-size:10px;text-transform:uppercase;letter-spacing:.14em}
+    .section{max-width:1240px;margin:0 auto;padding:70px 22px}.section-head{display:grid;grid-template-columns:.55fr 1fr;gap:34px;align-items:end;margin-bottom:38px}.section-intro{font-size:20px;font-weight:800;color:var(--muted);max-width:680px}h2{font-size:clamp(44px,6.8vw,94px);letter-spacing:-.09em;line-height:.82;text-transform:uppercase;margin:10px 0 0}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{border:2px solid var(--ink);background:var(--white);padding:24px;box-shadow:10px 10px 0 var(--ink)}.card h3{font-size:29px;margin:12px 0 10px;letter-spacing:-.06em;text-transform:uppercase}.card p{font-size:15.5px;color:var(--muted);font-weight:650;line-height:1.5}.num{font-size:54px;font-weight:950;color:var(--red);letter-spacing:-.08em}
+    .strip{padding:0 0 70px}.marquee{border-block:2px solid var(--ink);background:var(--amber);font-size:clamp(32px,6vw,74px);font-weight:950;white-space:nowrap;letter-spacing:-.08em;text-transform:uppercase;overflow:hidden;padding:14px 0}.marquee span{color:var(--red)}
+    .membership{background:var(--cream);border:2px solid var(--ink);box-shadow:16px 16px 0 var(--ink);padding:34px}.membership-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:24px}.membership h3{font-size:44px;text-transform:uppercase;letter-spacing:-.08em;margin:0}.price{font-size:62px;font-weight:950;letter-spacing:-.08em;color:var(--red);line-height:.8}.price small{display:block;font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:10px}.checks{list-style:none;padding:0;margin:0;display:grid;gap:12px}.checks li{font-weight:850;border-bottom:1px solid var(--line);padding:0 0 10px}.checks li:before{content:"✓";display:inline-grid;place-items:center;width:24px;height:24px;background:var(--amber);border:1px solid var(--ink);margin-right:10px;font-weight:950}
+    .dashboard{background:var(--charcoal);color:var(--cream);padding:80px 0;margin-top:50px}.dashboard .section{padding-top:0;padding-bottom:0}.dash-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:24px}.dash-head h2{color:var(--cream);margin:0}.dash-head p{max-width:560px;color:#d8d2c6;font-weight:800;line-height:1.45}
+    .crm{display:grid;grid-template-columns:250px 1fr;gap:18px}.crm-sidebar{border:2px solid var(--cream);background:#0b0b0b;box-shadow:10px 10px 0 var(--red);padding:16px}.member-card{border:1px solid rgba(255,255,255,.22);padding:14px;background:rgba(255,255,255,.05);margin-bottom:14px}.member-avatar{width:64px;height:64px;border:2px solid var(--amber);border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:950;margin-bottom:10px}.member-card b{display:block;font-size:21px}.member-card small{color:#d8d2c6;font-weight:800}.crm-tabs{display:grid;gap:8px}.crm-tabs button{background:rgba(255,255,255,.06);color:var(--cream);border:1px solid rgba(255,255,255,.18);padding:12px;text-align:left;font-weight:950;letter-spacing:.08em;text-transform:uppercase;font-size:11px;cursor:pointer}.crm-tabs button.active{background:var(--amber);color:var(--ink)}
+    .crm-panel{display:none;border:2px solid var(--cream);background:#f7f0dc;color:var(--ink);padding:18px;min-height:640px;box-shadow:10px 10px 0 var(--red)}.crm-panel.active{display:block}.crm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{border:2px solid var(--ink);background:var(--white);padding:14px}.metric b{font-size:30px;letter-spacing:-.06em;display:block}.metric span{font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:950;color:var(--muted)}
+    .panel-title{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.panel-title h3{font-size:42px;margin:0;letter-spacing:-.08em;text-transform:uppercase}.status-pill{display:inline-block;border:2px solid var(--ink);background:var(--amber);padding:8px 10px;font-size:10px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+    .table{display:grid;border:2px solid var(--ink);margin-top:14px}.row{display:grid;grid-template-columns:1.1fr .85fr .85fr .8fr .75fr;border-bottom:1px solid var(--line);background:#fff}.row:last-child{border-bottom:0}.row.header{background:var(--ink);color:var(--cream);font-weight:950;text-transform:uppercase;letter-spacing:.1em;font-size:11px}.cell{padding:12px;font-weight:800}.tag{display:inline-block;background:var(--red);color:var(--cream);padding:4px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:950}
+    .integrations{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.integration,.pay-card,.booking-card{border:2px solid var(--ink);background:var(--white);padding:16px;box-shadow:6px 6px 0 var(--ink)}.integration h4,.pay-card h4,.booking-card h4{font-size:21px;margin:0 0 6px;letter-spacing:-.05em}.integration p,.pay-card p,.booking-card p{font-size:13px;line-height:1.4;color:var(--muted);font-weight:700}
+    .brand-mark{height:46px;display:flex;align-items:center;margin-bottom:12px}
+    .brand-logo{display:inline-flex;align-items:center;gap:9px;border:2px solid var(--ink);background:#fff;padding:7px 10px;min-height:38px;font-weight:950;letter-spacing:-.035em;box-shadow:4px 4px 0 var(--ink)}
+    .brand-logo svg{width:24px;height:24px;display:block;flex:0 0 auto}
+    .brand-logo.linkedin{color:#0A66C2}.brand-logo.instagram{color:#E4405F}.brand-logo.tiktok{color:#111}.brand-logo.facebook{color:#0866FF}
+    .brand-logo.wise{color:#00B9FF}.brand-logo.paypal{color:#003087}.brand-logo.revolut{color:#191C1F}.brand-logo.mpesa{color:#1BA548}
+    .brand-logo .wordmark{font-size:18px;line-height:1;text-transform:none}
+    .brand-logo .wordmark.small{font-size:16px}
+    .earnings{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;margin-top:14px}
+    .earn-card{border:2px solid var(--ink);background:var(--white);padding:16px;box-shadow:6px 6px 0 var(--ink)}
+    .earn-card h4{font-size:24px;margin:0 0 6px;letter-spacing:-.06em;text-transform:uppercase}
+    .earn-card p{font-size:13.5px;line-height:1.45;color:var(--muted);font-weight:750;margin:0}
+    .earn-card b{color:var(--red)}
+.connect{display:inline-block;margin-top:10px;border:2px solid var(--ink);background:var(--amber);padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:950}
+    .payments{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.pay-card a{display:block;text-align:center;margin-top:12px;border:2px solid var(--ink);background:var(--red);color:var(--cream);padding:10px;font-weight:950;text-transform:uppercase;font-size:11px;letter-spacing:.12em}
+    .calendar-wrap{display:grid;grid-template-columns:1fr 310px;gap:14px}.calendar{border:2px solid var(--ink);background:#fff}.cal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding:12px;background:var(--amber);font-weight:950;text-transform:uppercase}.cal-head button{border:2px solid var(--ink);background:var(--white);font-weight:950;cursor:pointer}.days{display:grid;grid-template-columns:repeat(7,1fr)}.dow,.day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:74px;padding:8px;font-weight:850}.dow{min-height:auto;background:var(--ink);color:var(--cream);font-size:11px;text-transform:uppercase;text-align:center}.day:nth-child(7n),.dow:nth-child(7n){border-right:0}.day small{display:block;color:var(--muted)}.day.booked{background:#fff4bd}.slot-list{display:grid;gap:10px}
+    .availability-form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+    .field{border:2px solid var(--ink);background:var(--white);padding:12px;box-shadow:4px 4px 0 var(--ink)}
+    .field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:950;color:var(--muted);margin-bottom:7px}
+    .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--ink);background:#fffdf6;padding:10px;font-weight:800;font-family:inherit}
+    .field textarea{min-height:80px;resize:vertical}
+    .wide{grid-column:1/-1}
+    .meet-card{border:2px solid var(--ink);background:var(--white);padding:16px;box-shadow:6px 6px 0 var(--ink);margin-top:14px}
+    .meet-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+    .meet-logo{display:inline-flex;align-items:center;gap:10px;font-weight:950;font-size:21px;letter-spacing:-.04em}
+    .meet-logo svg{width:32px;height:32px}
+    .meet-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .meet-actions a,.meet-actions button{border:2px solid var(--ink);background:var(--amber);padding:9px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:950;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+    .match-mode{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.slot{border:2px solid var(--ink);background:var(--white);padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.slot button{border:2px solid var(--ink);background:var(--red);color:var(--cream);font-weight:950;text-transform:uppercase;font-size:10px;padding:8px;cursor:pointer}
+    .language-board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.lang-card{border:2px solid var(--ink);background:var(--white);padding:16px;box-shadow:6px 6px 0 var(--ink)}.lang-card b{display:block;font-size:25px;letter-spacing:-.05em}.lang-card span{display:block;color:var(--red);font-size:12px;text-transform:uppercase;font-weight:950;letter-spacing:.12em;margin:5px 0}.lang-card a{display:inline-block;margin-top:8px;border:2px solid var(--ink);padding:8px 10px;background:var(--amber);font-weight:950;text-transform:uppercase;font-size:10px;letter-spacing:.12em}
+    footer{background:var(--ink);color:var(--cream);padding:48px 22px}.footer-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end}.footer-brand{font-size:clamp(48px,8vw,112px);font-weight:950;text-transform:uppercase;letter-spacing:-.1em;line-height:.8}.footer-meta{text-align:right;font-weight:950;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:#d8d2c6}
+    @media(max-width:980px){.hero,.section-head,.crm,.calendar-wrap,.earnings,.availability-form,.match-mode{grid-template-columns:1fr}.cards,.payments,.integrations,.language-board{grid-template-columns:1fr 1fr}.crm-grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.row.header{display:none}.cell{border-bottom:1px solid var(--line)}.lang-wrap{grid-template-columns:1fr}.lang-wrap{justify-content:flex-start}}
+    @media(max-width:620px){.nav{padding:14px;align-items:flex-start}.brand{font-size:31px}.hero,.section{padding-left:15px;padding-right:15px}.hero h1{font-size:68px}.lead{font-size:20px}.poster{box-shadow:9px 9px 0 var(--ink);padding:16px}.cards,.payments,.integrations,.language-board,.crm-grid{grid-template-columns:1fr}.membership-top{display:block}.price{margin-top:18px}.btn{width:100%;justify-content:center}.footer-inner{grid-template-columns:1fr}.footer-meta{text-align:left}.navlinks a,.navlinks button{font-size:10px;padding:9px}}
+  </style>
+</head>
+<body>
+<div class="noise"></div>
+<header class="topbar" id="top">
+  <nav class="nav">
+    <a class="brand" href="#top" aria-label="Buttati home">BUTTAT<span>i!</span></a>
+    <div class="navlinks">
+      <a href="#how" data-i18n="navHow">How it works</a>
+      <a href="#membership" data-i18n="navMembership">Access</a>
+      <button type="button" data-goto="dashboard" data-i18n="navDashboard">Dashboard</button>
+      <button type="button" data-open-tab="calendar" data-i18n="navBooking">Booking</button>
+    </div>
+  </nav>
+  <div class="lang-wrap">
+    <div class="lang-toggle" aria-label="Language and country travel links">
+      <button class="lang-current" type="button" id="langCurrent" aria-expanded="false">EN · English</button>
+      <div class="lang-menu" id="langMenu">
+        <div class="lang-option"><button data-lang="en" class="active">EN · English</button><a href="https://www.visitbritain.com/" target="_blank" rel="noopener">Visit</a></div>
+        <div class="lang-option"><button data-lang="sw">SW · Swahili</button><a href="https://www.magicalkenya.com/" target="_blank" rel="noopener">Visit</a></div>
+        <div class="lang-option"><button data-lang="zu">ZU · IsiZulu</button><a href="https://www.southafrica.net/za/en/" target="_blank" rel="noopener">Visit</a></div>
+        <div class="lang-option"><button data-lang="it">IT · Italian</button><a href="https://www.italia.it/en" target="_blank" rel="noopener">Visit</a></div>
+        <div class="lang-option"><button data-lang="es">ES · Spanish</button><a href="https://www.spain.info/en/" target="_blank" rel="noopener">Visit</a></div>
+        <div class="lang-option"><button data-lang="ja">JP · Japanese</button><a href="https://www.japan.travel/en/" target="_blank" rel="noopener">Visit</a></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow">Conversation-first language exchange</div>
+      <h1><span data-i18n="heroLine1">Trade</span><br><span data-i18n="heroLine2">words.</span><br><span data-i18n="heroLine3">Grow.</span></h1>
+      <p class="lead" data-i18n="lead">Buttati! pairs people who want to learn each other’s languages. You teach yours. They teach theirs. Everyone leaves sharper.</p>
+      <p class="hero-copy" data-i18n="heroCopy">A conversation-led club for English, Swahili, IsiZulu, Italian, Spanish and Japanese learners. Pay €27 per conversation. After two completed conversations, unlock Buttati! Blockchain membership.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#membership" data-i18n="ctaJoin">Start at €27/conversation</a>
+        <button class="btn btn-secondary" type="button" data-goto="dashboard" data-i18n="ctaDashboard">Open membership overview</button>
+      </div>
+    </div>
+    <aside class="poster" aria-label="Buttati match card">
+      <div class="poster-top"><span>BUTTATi! CLUB</span><span>ROME · JOBURG · MADRID</span></div>
+      <div class="match-card">
+        <div class="mini-label" data-i18n="matchLabel">Live reciprocal pairing</div>
+        <div class="avatars"><div class="avatar">EN</div><div class="swap">⇄</div><div class="avatar">ZU</div></div>
+        <div class="pair-names"><div><div class="name">Dorris</div><div class="route">English → IsiZulu</div></div><div><div class="name">Sizwe</div><div class="route">IsiZulu → English</div></div></div>
+      </div>
+      <div class="price-sticker"><div><b>€27</b><small data-i18n="priceSmall">per conversation</small></div></div>
+    </aside>
+  </section>
+
+  <section class="section strip"><div class="marquee">BUTTATi! <span>TEACH YOURS · LEARN THEIRS ·</span> BUTTATi! <span>BOOK · PAY · SPEAK ·</span></div></section>
+
+  <section class="section" id="how">
+    <div class="section-head"><div><div class="kicker" data-i18n="workKicker">The exchange</div><h2 data-i18n="workTitle">A fair trade of language.</h2></div><p class="section-intro" data-i18n="workIntro">Buttati! is built on mutuality: every participant is both learner and teacher. The product is not content. The product is contact.</p></div>
+    <div class="cards">
+      <article class="card"><div class="num">01</div><h3 data-i18n="step1Title">Create your membership profile</h3><p data-i18n="step1Body">Add the language you speak, the language you want, city, weekly availability and your social handles.</p></article>
+      <article class="card"><div class="num">02</div><h3 data-i18n="step2Title">Book and pay</h3><p data-i18n="step2Body">Share availability so the Buttati! team can match you to a Buttati! Buddy or Buttati! Circle, then book and pay €27.</p></article>
+      <article class="card"><div class="num">03</div><h3 data-i18n="step3Title">Complete two conversations</h3><p data-i18n="step3Body">After two verified conversations, unlock Buttati! Blockchain membership and reputation badges.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="membership">
+    <div class="membership">
+      <div class="membership-top"><div><div class="kicker" data-i18n="planKicker">Access model</div><h3 data-i18n="planTitle">Buttati! Conversation Pass</h3></div><div class="price">€27<small data-i18n="perMonth">per conversation</small></div></div>
+      <ul class="checks">
+        <li data-i18n="check1">Pay only when you book a conversation</li>
+        <li data-i18n="check2">After 2 completed conversations, unlock Buttati! Blockchain membership</li>
+        <li data-i18n="check3">Membership Overview with language profile, social links and scheduling</li>
+        <li data-i18n="check4">Language progress tracking and reputation badges</li>
+        <li data-i18n="check5">City-based events and online exchange rooms</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="dashboard" id="dashboard">
+    <div class="section">
+      <div class="dash-head">
+        <div><div class="kicker" data-i18n="dashKicker">Membership Overview</div><h2 data-i18n="dashTitle">A clean control room for real exchange.</h2></div>
+        <p data-i18n="dashBody">The dashboard works like a membership overview: profiles, availability, Buttati! Buddy or Buttati! Circle matching, Google Meet links, social and professional networks, payment status, booking calendar, earnings and blockchain membership progress.</p>
+      </div>
+      <div class="crm">
+        <aside class="crm-sidebar">
+          <div class="member-card">
+            <div class="member-avatar">DM</div>
+            <b>Dorris Moyo</b>
+            <small>English → IsiZulu · Rome corridor</small>
+          </div>
+          <div class="crm-tabs" role="tablist">
+            <button class="tab active" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="members">Membership Overview</button>
+            <button class="tab" data-tab="social">Social & Professional Networks</button>
+            <button class="tab" data-tab="payments">Payments</button>
+            <button class="tab" data-tab="calendar">Booking calendar</button>
+            <button class="tab" data-tab="availability">Availability + Meet</button>
+            <button class="tab" data-tab="languages">Languages + travel</button>
+          </div>
+        </aside>
+        <div>
+          <section class="crm-panel active" id="panel-overview">
+            <div class="panel-title"><h3>Overview</h3><span class="status-pill">1 of 2 conversations complete</span></div>
+            <div class="crm-grid">
+              <div class="metric"><b>1</b><span>Completed conversations</span></div>
+              <div class="metric"><b>2</b><span>Required for blockchain</span></div>
+              <div class="metric"><b>94%</b><span>Reciprocity score</span></div>
+              <div class="metric"><b>€11</b><span>Est. host earning</span></div>
+            </div>
+            <div class="table">
+              <div class="row header"><div class="cell">Contact</div><div class="cell">Language exchange</div><div class="cell">CRM stage</div><div class="cell">Next action</div><div class="cell">Status</div></div>
+              <div class="row"><div class="cell">Sizwe Khumalo</div><div class="cell">IsiZulu ⇄ English</div><div class="cell">Matched</div><div class="cell">Book or host session 2</div><div class="cell"><span class="tag">Earn</span></div></div>
+              <div class="row"><div class="cell">Giulia Rossi</div><div class="cell">Italian ⇄ English</div><div class="cell">First call</div><div class="cell">Send prompt · set host rate</div><div class="cell"><span class="tag">New</span></div></div>
+              <div class="row"><div class="cell">Diego Martín</div><div class="cell">Spanish ⇄ English</div><div class="cell">Circle invite</div><div class="cell">Confirm slot · payout route</div><div class="cell"><span class="tag">Open</span></div></div>
+            </div>
+          </section>
+
+          <section class="crm-panel" id="panel-members">
+            <div class="panel-title"><h3>Membership Overview</h3><span class="status-pill">Pipeline</span></div>
+            <div class="table">
+              <div class="row header"><div class="cell">Member</div><div class="cell">Languages</div><div class="cell">City</div><div class="cell">Last touch</div><div class="cell">Stage</div></div>
+              <div class="row"><div class="cell">Dorris Moyo</div><div class="cell">EN → ZU</div><div class="cell">Johannesburg</div><div class="cell">Today</div><div class="cell"><span class="tag">Active</span></div></div>
+              <div class="row"><div class="cell">Emma Conti</div><div class="cell">IT → EN</div><div class="cell">Rome</div><div class="cell">Yesterday</div><div class="cell"><span class="tag">Booked</span></div></div>
+              <div class="row"><div class="cell">Aiko Tanaka</div><div class="cell">JP → ES</div><div class="cell">Madrid</div><div class="cell">2 days</div><div class="cell"><span class="tag">Nurture</span></div></div>
+              <div class="row"><div class="cell">Amina Said</div><div class="cell">SW → IT</div><div class="cell">Online</div><div class="cell">3 days</div><div class="cell"><span class="tag">Invite</span></div></div>
+            </div>
+          </section>
+
+          <section class="crm-panel" id="panel-social">
+            <div class="panel-title"><h3>Social & Professional Networks</h3><span class="status-pill">Connect networks</span></div>
+            <div class="integrations">
+              <div class="integration"><h4>LinkedIn</h4><p>Professional profile, relocation goals, stakeholder credibility and corporate language pilots.</p><a class="connect" href="https://www.linkedin.com/" target="_blank" rel="noopener">Connect</a></div>
+              <div class="integration"><h4>Instagram</h4><p>Member stories, language reels, event recap posts and visual social proof.</p><a class="connect" href="https://www.instagram.com/" target="_blank" rel="noopener">Connect</a></div>
+              <div class="integration"><h4>TikTok</h4><p>Street language prompts, short challenges and viral “say it wrong” content.</p><a class="connect" href="https://www.tiktok.com/" target="_blank" rel="noopener">Connect</a></div>
+              <div class="integration"><h4>Facebook</h4><p>City groups, event pages, diaspora communities and local referral circles.</p><a class="connect" href="https://www.facebook.com/" target="_blank" rel="noopener">Connect</a></div>
+            </div>
+          </section>
+
+          <section class="crm-panel" id="panel-payments">
+            <div class="panel-title"><h3>Payment gateway</h3><span class="status-pill">€27 checkout · host earnings</span></div>
+            <div class="payments" id="payments">
+              <div class="pay-card">
+                <div class="brand-mark"><span class="brand-logo wise" aria-label="Wise logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l-6.5 8L20 20H4l6.5-8L4 4z" fill="#00B9FF"/><path d="M8 7h8l-3.7 5L16 17H8l3.7-5L8 7z" fill="#fff"/></svg><span class="wordmark">Wise</span>
+    </span></div>
+                <h4>Wise</h4><p>Multi-currency route for paying for conversations and receiving earnings from bookings.</p><a href="https://wise.com" target="_blank" rel="noopener">Pay with Wise</a>
+              </div>
+              <div class="pay-card">
+                <div class="brand-mark"><span class="brand-logo paypal" aria-label="PayPal logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#fff"/><path d="M8.2 20h-3l2.2-14h6c2.8 0 4.4 1.5 4.1 3.9-.4 3-2.6 4.5-5.7 4.5H10L8.2 20z" fill="#003087"/><path d="M11 22H8l2.1-13.2h5.4c2.8 0 4.3 1.5 4 3.8-.4 2.9-2.5 4.3-5.6 4.3h-1.8L11 22z" fill="#009CDE" opacity=".85"/></svg><span class="wordmark">PayPal</span>
+    </span></div>
+                <h4>PayPal</h4><p>Global wallet and card checkout option for members who prefer familiar consumer payments.</p><a href="https://www.paypal.com/za/home" target="_blank" rel="noopener">Pay with PayPal</a>
+              </div>
+              <div class="pay-card">
+                <div class="brand-mark"><span class="brand-logo revolut" aria-label="Revolut logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#191C1F"/><text x="5.2" y="17" font-size="15" font-family="Arial" font-weight="900" fill="#fff">R</text></svg><span class="wordmark">Revolut</span>
+    </span></div>
+                <h4>Revolut</h4><p>Digital banking route for European members and multi-currency settlement convenience.</p><a href="https://www.revolut.com" target="_blank" rel="noopener">Pay with Revolut</a>
+              </div>
+              <div class="pay-card">
+                <div class="brand-mark"><span class="brand-logo mpesa" aria-label="M-Pesa logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#1BA548"/><path d="M5 14.5c3.2-5.8 7.5-8.4 14-8.2-4.2 1.5-7.1 4-9.1 7.4 2.2-.8 4.4-.8 6.8.1-3.9.4-7 1.8-9.4 4.2L5 14.5z" fill="#fff"/><circle cx="16.8" cy="8.1" r="1.3" fill="#E7342A"/></svg><span class="wordmark">M-Pesa</span>
+    </span></div>
+                <h4>M-Pesa</h4><p>Mobile money option for African language corridors and mobile-first member access.</p><a href="https://www.m-pesa.africa" target="_blank" rel="noopener">Pay with M-Pesa</a>
+              </div>
+            </div>
+            <div class="earnings">
+              <div class="earn-card"><h4>Reciprocal earning model</h4><p>Buttati! is not only a learning marketplace. Members can also <b>earn</b> when another member books them to learn their language. The membership overview tracks bookings, conversation earnings and payout method.</p></div>
+              <div class="earn-card"><h4>Example</h4><p>Dorris books Sizwe for IsiZulu. Dorris pays €27. Sizwe earns a host share after platform fees and settlement rules. The completed conversation also moves both members closer to blockchain reputation.</p></div>
+            </div>
+            <p style="font-weight:800;color:var(--muted);margin-top:18px">Prototype note: these buttons are frontend placeholders. Production checkout must use server-side gateway APIs, webhook verification, reconciliation, country-to-method routing and payout controls.</p>
+          </section>
+
+          <section class="crm-panel" id="panel-calendar">
+            <div class="panel-title"><h3>Booking calendar</h3><span class="status-pill">Schedule conversation</span></div>
+            <div class="calendar-wrap" id="booking">
+              <div class="calendar">
+                <div class="cal-head"><button type="button" id="prevMonth">‹</button><span id="monthLabel">Month</span><button type="button" id="nextMonth">›</button></div>
+                <div class="days" id="calendarGrid"></div>
+              </div>
+              <div class="booking-card">
+                <h4>Available slots + Google Meet</h4>
+                <p>Select a slot, then route to the €27 payment gateway. Once confirmed, Buttati! creates a Google Meet link and updates the membership counter.</p>
+                <div class="slot-list">
+                  <div class="slot"><span>Tue · 18:00 · IsiZulu ⇄ English · Buddy</span><button>Book + Meet</button></div>
+                  <div class="slot"><span>Thu · 19:30 · Italian Circle · Google Meet</span><button>Book + Meet</button></div>
+                  <div class="slot"><span>Sat · 11:00 · Spanish Buddy</span><button>Book + Meet</button></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="crm-panel" id="panel-availability">
+            <div class="panel-title"><h3>Availability + Google Meet</h3><span class="status-pill">Buddy / Circle matching</span></div>
+            <div class="match-mode">
+              <div class="earn-card"><h4>Buttati! Buddy</h4><p>One-to-one reciprocal exchange. Best for members who want direct pairing, faster progress and a clear conversation partner.</p></div>
+              <div class="earn-card"><h4>Buttati! Circle</h4><p>Small group exchange. Best for members who want wider exposure, more accents and social conversation practice.</p></div>
+            </div>
+            <div class="availability-form">
+              <div class="field">
+                <label>Preferred match type</label>
+                <select><option>Buttati! Buddy</option><option>Buttati! Circle</option><option>Either Buddy or Circle</option></select>
+              </div>
+              <div class="field">
+                <label>Time zone</label>
+                <select><option>Africa/Johannesburg</option><option>Europe/Rome</option><option>Europe/Madrid</option><option>Africa/Nairobi</option><option>Asia/Tokyo</option></select>
+              </div>
+              <div class="field">
+                <label>Available days</label>
+                <select><option>Weekdays</option><option>Weekends</option><option>Monday / Wednesday / Friday</option><option>Tuesday / Thursday</option><option>Flexible</option></select>
+              </div>
+              <div class="field">
+                <label>Preferred time window</label>
+                <select><option>Morning</option><option>Lunch time</option><option>Evening</option><option>Late evening</option><option>Flexible</option></select>
+              </div>
+              <div class="field">
+                <label>Language I teach</label>
+                <select><option>English</option><option>Swahili</option><option>IsiZulu</option><option>Italian</option><option>Spanish</option><option>Japanese</option></select>
+              </div>
+              <div class="field">
+                <label>Language I want to learn</label>
+                <select><option>IsiZulu</option><option>English</option><option>Swahili</option><option>Italian</option><option>Spanish</option><option>Japanese</option></select>
+              </div>
+              <div class="field wide">
+                <label>Notes for the Buttati! matching team</label>
+                <textarea placeholder="Example: I prefer a patient beginner-friendly buddy. I can host conversations on Wednesdays after 18:00."></textarea>
+              </div>
+            </div>
+            <div class="meet-card">
+              <div class="meet-logo">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <path d="M8 18c0-4.4 3.6-8 8-8h26c4.4 0 8 3.6 8 8v28c0 4.4-3.6 8-8 8H16c-4.4 0-8-3.6-8-8V18z" fill="#1a73e8"/>
+                  <path d="M50 25l9-6v26l-9-6V25z" fill="#34a853"/>
+                  <path d="M8 21l18 14L8 49V21z" fill="#fbbc04" opacity=".95"/>
+                  <path d="M8 18c0-4.4 3.6-8 8-8h26L8 40V18z" fill="#ea4335" opacity=".9"/>
+                  <path d="M18 22h20v20H18z" fill="#fff" opacity=".9"/>
+                </svg>
+                Google Meet integration
+              </div>
+              <p style="font-weight:800;color:var(--muted);line-height:1.45">When the Buttati! team confirms a Buddy or Circle match, the system creates a Google Meet session, attaches it to the calendar booking, and sends the link to all participants.</p>
+              <div class="meet-row">
+                <div><b>Next meeting:</b> IsiZulu ⇄ English · Thursday 19:30 · Google Meet pending confirmation</div>
+                <div class="meet-actions">
+                  <a href="https://meet.google.com/" target="_blank" rel="noopener">Open Meet</a>
+                  <button type="button">Generate link</button>
+                  <button type="button">Send invite</button>
+                </div>
+              </div>
+              <p style="font-weight:800;color:var(--muted);font-size:13px;margin-top:12px">Prototype note: live Google Meet creation requires Google Calendar API + conferenceData integration, OAuth consent and event invite permissions.</p>
+            </div>
+          </section>
+
+          <section class="crm-panel" id="panel-languages">
+            <div class="panel-title"><h3>Languages + travel</h3><span class="status-pill">Toggle + visit</span></div>
+            <div class="language-board">
+              <div class="lang-card"><b>English</b><span>EN</span><p>Global professional and travel exchange corridor.</p><a href="https://www.visitbritain.com/" target="_blank" rel="noopener">Visit country</a></div>
+              <div class="lang-card"><b>Swahili</b><span>SW</span><p>East African language and culture corridor.</p><a href="https://www.magicalkenya.com/" target="_blank" rel="noopener">Visit country</a></div>
+              <div class="lang-card"><b>IsiZulu</b><span>ZU</span><p>South African language and culture corridor.</p><a href="https://www.southafrica.net/za/en/" target="_blank" rel="noopener">Visit country</a></div>
+              <div class="lang-card"><b>Italian</b><span>IT</span><p>Rome launch node and Italian conversation circles.</p><a href="https://www.italia.it/en" target="_blank" rel="noopener">Visit country</a></div>
+              <div class="lang-card"><b>Spanish</b><span>ES</span><p>Madrid launch node and Spanish conversation circles.</p><a href="https://www.spain.info/en/" target="_blank" rel="noopener">Visit country</a></div>
+              <div class="lang-card"><b>Japanese</b><span>JP</span><p>Japanese learning corridor and culture exchange.</p><a href="https://www.japan.travel/en/" target="_blank" rel="noopener">Visit country</a></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="payments">
+    <div class="section-head"><div><div class="kicker">Gateway layer</div><h2>Pay. Book. Speak.</h2></div><p class="section-intro">The payment layer is shown as a clean frontend integration for Wise, PayPal, Revolut and M-Pesa. Live deployment requires backend API keys, webhook security and reconciliation.</p></div>
+  </section>
+</main>
+
+<footer><div class="footer-inner"><div class="footer-brand">BUTTAT<span>i!</span></div><div class="footer-meta">Rome · Johannesburg · Madrid<br>English · Swahili · IsiZulu · Italian · Spanish · Japanese<br>© 2026 Buttati! · Teach yours. Learn theirs.</div></div></footer>
+
+<script>
+const copy={
+ en:{navHow:"How it works",navMembership:"Access",navDashboard:"Overview",navBooking:"Booking",eyebrow:"Conversation-first language exchange",heroLine1:"Trade",heroLine2:"words.",heroLine3:"Grow.",lead:"Buttati! pairs people who want to learn each other’s languages. You teach yours. They teach theirs. Everyone leaves sharper.",heroCopy:"A conversation-led club for English, Swahili, IsiZulu, Italian, Spanish and Japanese learners. Pay €27 per conversation. After two completed conversations, unlock Buttati! Blockchain membership.",ctaJoin:"Start at €27/conversation",ctaDashboard:"Open membership overview",matchLabel:"Live reciprocal pairing",priceSmall:"per conversation",workKicker:"The exchange",workTitle:"A fair trade of language.",workIntro:"Buttati! is built on mutuality: every participant is both learner and teacher. The product is not content. The product is contact.",step1Title:"Create your membership profile",step1Body:"Add the language you speak, the language you want, city, weekly availability and your social handles.",step2Title:"Book and pay",step2Body:"Share availability so the Buttati! team can match you to a Buttati! Buddy or Buttati! Circle, then book and pay €27.",step3Title:"Complete two conversations",step3Body:"After two verified conversations, unlock Buttati! Blockchain membership and reputation badges.",planKicker:"Access model",planTitle:"Buttati! Conversation Pass",perMonth:"per conversation",check1:"Pay only when you book a conversation",check2:"After 2 completed conversations, unlock Buttati! Blockchain membership",check3:"Membership Overview with language profile, social links and scheduling",check4:"Language progress tracking and reputation badges",check5:"City-based events and online exchange rooms",dashKicker:"Membership Overview",dashTitle:"A clean control room for reciprocal exchange.",dashBody:"The dashboard works like a membership overview: profiles, availability, Buttati! Buddy or Buttati! Circle matching, Google Meet links, social and professional networks, payment status, booking calendar, earnings and blockchain membership progress."},
+ sw:{navHow:"Jinsi inavyofanya kazi",navMembership:"Ufikiaji",navDashboard:"Dashibodi",navBooking:"Ratiba",eyebrow:"Kubadilishana lugha kwa mazungumzo",heroLine1:"Badili",heroLine2:"maneno.",heroLine3:"Kua.",lead:"Buttati! huunganisha watu wanaotaka kujifunza lugha za kila mmoja. Unafundisha yako. Wanafudisha yao.",heroCopy:"Klabu ya mazungumzo kwa Kiingereza, Kiswahili, IsiZulu, Kiitaliano, Kihispania na Kijapani. Lipa €27 kwa kila mazungumzo. Baada ya mazungumzo mawili, fungua uanachama wa Buttati! Blockchain.",ctaJoin:"Anza kwa €27/mazungumzo",ctaDashboard:"Fungua CRM ya mwanachama",matchLabel:"Uoanishaji wa moja kwa moja",priceSmall:"kwa mazungumzo",workKicker:"Mabadilishano",workTitle:"Biashara ya haki ya lugha.",workIntro:"Buttati! imejengwa juu ya usawa: kila mshiriki ni mwanafunzi na mwalimu.",step1Title:"Unda wasifu wa CRM",step1Body:"Weka lugha unayozungumza, lugha unayotaka, jiji, muda na mitandao yako.",step2Title:"Weka nafasi na lipa",step2Body:"Chagua mwenza, muda na ulipe €27 kupitia Wise, PayPal, Revolut au M-Pesa.",step3Title:"Kamilisha mazungumzo mawili",step3Body:"Baada ya mazungumzo mawili yaliyothibitishwa, fungua uanachama wa Buttati! Blockchain.",planKicker:"Mfumo wa ufikiaji",planTitle:"Pasi ya mazungumzo ya Buttati!",perMonth:"kwa mazungumzo",check1:"Lipa tu unapoweka nafasi",check2:"Baada ya mazungumzo 2, fungua uanachama wa Buttati! Blockchain",check3:"CRM ya mwanachama yenye wasifu, mitandao na ratiba",check4:"Ufuatiliaji wa maendeleo na beji",check5:"Matukio ya jiji na vyumba vya mtandaoni",dashKicker:"CRM ya mwanachama",dashTitle:"Kituo safi cha kubadilishana halisi.",dashBody:"Dashibodi hufanya kazi kama CRM ya mwanachama: wasifu, mechi, mitandao, malipo, kalenda na maendeleo ya blockchain."},
+ zu:{navHow:"Isebenza kanjani",navMembership:"Ukufinyelela",navDashboard:"Ideshibhodi",navBooking:"Ukubhuka",eyebrow:"Ukushintshana ngolimi ngengxoxo",heroLine1:"Shintsha",heroLine2:"amazwi.",heroLine3:"Khula.",lead:"Buttati! ihlanganisa abantu abafuna ukufunda izilimi zomunye nomunye. Ufundisa olwakho. Bafundisa olwabo.",heroCopy:"Ikilabhu yezingxoxo yabafundi besiNgisi, isiSwahili, isiZulu, isiNtaliyane, isiSpanish nesiJapane. Khokha €27 ngengxoxo. Ngemuva kwezingxoxo ezimbili, uvula ubulungu be-Buttati! Blockchain.",ctaJoin:"Qala ngo-€27/ngengxoxo",ctaDashboard:"Vula i-CRM yelungu",matchLabel:"Ukuhlanganiswa okubuyisanayo",priceSmall:"ngengxoxo",workKicker:"Ukushintshana",workTitle:"Ukushintshaniswa kolimi ngokulingana.",workIntro:"Buttati! yakhiwe ngokubuyisana: wonke umuntu uyafunda futhi uyafundisa.",step1Title:"Dala iphrofayela ye-CRM",step1Body:"Faka ulimi olukhulumayo, olufunayo, idolobha, isikhathi kanye nezixhumanisi zakho.",step2Title:"Bhuka futhi ukhokhe",step2Body:"Khetha umlingani, khetha isikhathi bese ukhokha €27 nge-Wise, PayPal, Revolut noma M-Pesa.",step3Title:"Qedela izingxoxo ezimbili",step3Body:"Ngemuva kwezingxoxo ezimbili eziqinisekisiwe, uvula ubulungu be-Buttati! Blockchain.",planKicker:"Imodeli yokufinyelela",planTitle:"Iphasi lengxoxo le-Buttati!",perMonth:"ngengxoxo",check1:"Khokha kuphela uma ubhukha ingxoxo",check2:"Ngemuva kwezingxoxo ezi-2, vula ubulungu be-Buttati! Blockchain",check3:"I-CRM yelungu enophrofayela, izixhumanisi nokuhlela",check4:"Ukulandelela intuthuko namabheji",check5:"Imicimbi yedolobha namagumbi aku-inthanethi",dashKicker:"I-CRM yelungu",dashTitle:"Igumbi elihlanzekile lokushintshana kwangempela.",dashBody:"Ideshibhodi isebenza njenge-CRM yelungu: amaphrofayela, amapayipi, izinkundla, izinkokhelo, ikhalenda nenqubekela phambili ye-blockchain."},
+ it:{navHow:"Come funziona",navMembership:"Accesso",navDashboard:"Overview",navBooking:"Prenotazione",eyebrow:"Scambio linguistico basato sulla conversazione",heroLine1:"Scambia",heroLine2:"parole.",heroLine3:"Cresci.",lead:"Buttati! abbina persone che vogliono imparare le lingue l’una dell’altra.",heroCopy:"Club conversazionale per inglese, swahili, isiZulu, italiano, spagnolo e giapponese. €27 per conversazione. Dopo due conversazioni completate, sblocchi la membership Buttati! Blockchain.",ctaJoin:"Inizia da €27/conversazione",ctaDashboard:"Apri il CRM membro",matchLabel:"Abbinamento reciproco live",priceSmall:"per conversazione",workKicker:"Lo scambio",workTitle:"Uno scambio equo di lingua.",workIntro:"Buttati! nasce dalla reciprocità: ogni partecipante impara e insegna.",step1Title:"Crea il profilo CRM",step1Body:"Aggiungi lingua, obiettivo, città, disponibilità e profili social.",step2Title:"Prenota e paga",step2Body:"Scegli un match, seleziona uno slot e paga €27 con Wise, PayPal, Revolut o M-Pesa.",step3Title:"Completa due conversazioni",step3Body:"Dopo due conversazioni verificate, sblocchi la membership Buttati! Blockchain.",planKicker:"Modello accesso",planTitle:"Pass conversazione Buttati!",perMonth:"per conversazione",check1:"Paghi solo quando prenoti",check2:"Dopo 2 conversazioni completate sblocchi Buttati! Blockchain",check3:"CRM membro con profilo, social e calendario",check4:"Progressi linguistici e badge reputazione",check5:"Eventi in città e stanze online",dashKicker:"CRM membro",dashTitle:"Controllo pulito per scambi veri.",dashBody:"La dashboard funziona come CRM membro: profili, pipeline, integrazioni social, pagamenti, calendario e progresso blockchain."},
+ es:{navHow:"Cómo funciona",navMembership:"Acceso",navDashboard:"Panel",navBooking:"Reserva",eyebrow:"Intercambio de idiomas por conversación",heroLine1:"Intercambia",heroLine2:"palabras.",heroLine3:"Crece.",lead:"Buttati! conecta a personas que quieren aprender los idiomas de los demás.",heroCopy:"Club conversacional para inglés, suajili, isiZulu, italiano, español y japonés. €27 por conversación. Tras dos conversaciones completas, desbloqueas la membresía Buttati! Blockchain.",ctaJoin:"Empieza por €27/conversación",ctaDashboard:"Abrir CRM de miembro",matchLabel:"Emparejamiento recíproco en vivo",priceSmall:"por conversación",workKicker:"El intercambio",workTitle:"Un intercambio justo de idioma.",workIntro:"Buttati! se basa en la reciprocidad: cada participante aprende y enseña.",step1Title:"Crea tu perfil CRM",step1Body:"Añade idioma, objetivo, ciudad, disponibilidad y perfiles sociales.",step2Title:"Reserva y paga",step2Body:"Elige un match, selecciona horario y paga €27 con Wise, PayPal, Revolut o M-Pesa.",step3Title:"Completa dos conversaciones",step3Body:"Tras dos conversaciones verificadas, desbloqueas la membresía Buttati! Blockchain.",planKicker:"Modelo de acceso",planTitle:"Pase de conversación Buttati!",perMonth:"por conversación",check1:"Paga solo cuando reservas",check2:"Tras 2 conversaciones desbloqueas Buttati! Blockchain",check3:"CRM de miembro con perfil, redes y calendario",check4:"Progreso e insignias de reputación",check5:"Eventos por ciudad y salas online",dashKicker:"CRM de miembro",dashTitle:"Control limpio para intercambio real.",dashBody:"El panel funciona como CRM de miembro: perfiles, pipeline, integraciones sociales, pagos, calendario y progreso blockchain."},
+ ja:{navHow:"仕組み",navMembership:"アクセス",navDashboard:"ダッシュボード",navBooking:"予約",eyebrow:"会話中心の言語交換",heroLine1:"言葉を",heroLine2:"交換。",heroLine3:"成長。",lead:"Buttati! は、お互いの言語を学びたい人同士をつなぎます。",heroCopy:"英語、スワヒリ語、ズールー語、イタリア語、スペイン語、日本語の会話クラブ。1会話€27。2回完了後、Buttati! Blockchain会員が解放されます。",ctaJoin:"1回€27から参加",ctaDashboard:"会員CRMを開く",matchLabel:"ライブ相互マッチング",priceSmall:"1会話ごと",workKicker:"交換",workTitle:"公平な言語交換。",workIntro:"Buttati! は相互性に基づきます。全員が学び、全員が教えます。",step1Title:"CRMプロフィール作成",step1Body:"話せる言語、学びたい言語、都市、空き時間、SNSを追加。",step2Title:"予約して支払う",step2Body:"相手と時間を選び、Wise、PayPal、Revolut、M-Pesaで€27を支払います。",step3Title:"2回の会話を完了",step3Body:"2回の確認済み会話後、Buttati! Blockchain会員が解放されます。",planKicker:"アクセスモデル",planTitle:"Buttati! 会話パス",perMonth:"1会話ごと",check1:"会話予約時のみ支払い",check2:"2回完了後、Buttati! Blockchainを解放",check3:"プロフィール、SNS、予約付き会員CRM",check4:"進捗と評判バッジ",check5:"都市イベントとオンラインルーム",dashKicker:"会員CRM",dashTitle:"本物の交換を美しく管理。",dashBody:"ダッシュボードは会員CRMとして機能し、プロフィール、マッチ、SNS、支払い、予約、Blockchain進捗を管理します。"}
+};
+const langLabels={en:"EN · English",sw:"SW · Swahili",zu:"ZU · IsiZulu",it:"IT · Italian",es:"ES · Spanish",ja:"JP · Japanese"};
+const langToggle=document.querySelector('.lang-toggle');
+const langCurrent=document.getElementById('langCurrent');
+function setLang(lang){
+  const pack=copy[lang]||copy.en;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(pack[key]) el.textContent=pack[key];});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  if(langCurrent){langCurrent.textContent=langLabels[lang]||langLabels.en;langCurrent.setAttribute('aria-expanded','false');}
+  if(langToggle) langToggle.classList.remove('open');
+  localStorage.setItem('buttatiLang',lang);
+}
+if(langCurrent && langToggle){
+  langCurrent.addEventListener('click',()=>{
+    const isOpen=langToggle.classList.toggle('open');
+    langCurrent.setAttribute('aria-expanded',String(isOpen));
+  });
+  document.addEventListener('click',(event)=>{
+    if(!langToggle.contains(event.target)){
+      langToggle.classList.remove('open');
+      langCurrent.setAttribute('aria-expanded','false');
+    }
+  });
+}
+document.querySelectorAll('[data-lang]').forEach(btn=>btn.addEventListener('click',()=>setLang(btn.dataset.lang)));
+setLang(localStorage.getItem('buttatiLang')||'en');
+
+
+function scrollToSection(sectionId){
+  const target=document.getElementById(sectionId);
+  if(!target) return;
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.navlinks a,.navlinks button').forEach(x=>x.classList.remove('active'));
+  const link=document.querySelector('.navlinks a[href="#'+sectionId+'"]');
+  if(link) link.classList.add('active');
+}
+document.querySelectorAll('.navlinks a[href^="#"]').forEach(link=>{
+  link.addEventListener('click',(event)=>{
+    const sectionId=link.getAttribute('href').replace('#','');
+    const target=document.getElementById(sectionId);
+    if(target){
+      event.preventDefault();
+      scrollToSection(sectionId);
+    }
+  });
+});
+
+function activateTab(tabName){
+  const tab = document.querySelector('.tab[data-tab="'+tabName+'"]');
+  const panel = document.getElementById('panel-'+tabName);
+  if(!tab || !panel) return;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.crm-panel').forEach(p=>p.classList.remove('active'));
+  tab.classList.add('active');
+  panel.classList.add('active');
+}
+function openDashboard(tabName='overview'){
+  activateTab(tabName);
+  document.getElementById('dashboard').scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.navlinks a,.navlinks button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('[data-goto="dashboard"],[data-open-tab="'+tabName+'"]').forEach(x=>x.classList.add('active'));
+}
+document.querySelectorAll('[data-goto="dashboard"]').forEach(btn=>btn.addEventListener('click',()=>openDashboard('overview')));
+document.querySelectorAll('[data-open-tab]').forEach(btn=>btn.addEventListener('click',()=>openDashboard(btn.dataset.openTab)));
+
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>activateTab(btn.dataset.tab));
+});
+
+const grid=document.getElementById('calendarGrid'), label=document.getElementById('monthLabel');
+let view=new Date();
+function renderCal(){
+  grid.innerHTML='';
+  const y=view.getFullYear(), m=view.getMonth();
+  label.textContent=view.toLocaleString(undefined,{month:'long',year:'numeric'});
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{const el=document.createElement('div');el.className='dow';el.textContent=d;grid.appendChild(el)});
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){const el=document.createElement('div');el.className='day';grid.appendChild(el)}
+  for(let d=1;d<=days;d++){
+    const el=document.createElement('button'); el.type='button'; el.className='day'; el.style.textAlign='left'; el.style.border='0'; el.style.borderRight='1px solid var(--line)'; el.style.borderBottom='1px solid var(--line)'; el.style.background='white'; el.style.cursor='pointer';
+    el.innerHTML='<small>'+d+'</small>'+([5,9,14,18,23,27].includes(d)?'<span class="tag">Slot</span>':'');
+    if([5,14,23].includes(d)) el.classList.add('booked');
+    el.addEventListener('click',()=>{document.querySelectorAll('.day').forEach(x=>x.classList.remove('booked')); el.classList.add('booked');});
+    grid.appendChild(el);
+  }
+}
+document.getElementById('prevMonth').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);renderCal()});
+document.getElementById('nextMonth').addEventListener('click',()=>{view.setMonth(view.getMonth()+1);renderCal()});
+renderCal();
+</script>
+</body>
+</html>
